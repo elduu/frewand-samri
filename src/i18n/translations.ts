@@ -29,7 +29,7 @@ const en = {
   "nav.wishes": "Wishes",
   "hero.kicker": "We're getting married",
   "hero.tagline": "Two souls, one promise before God.",
-  "hero.rsvp": "you'r invited",
+  "hero.rsvp": "you're invited",
   "hero.details": "View Details",
   "hero.scroll": "Scroll",
   "cd.kicker": "Counting the days",
