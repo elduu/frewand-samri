@@ -3,7 +3,7 @@ import { translations, type Lang, type TranslationKey } from "@/i18n/translation
 import { PrefsContext, type Prefs } from "./prefsContext";
 
 /** The song is the file public/music.mp3 */
-const MUSIC_SRC = `${import.meta.env.BASE_URL}music.mp3`;
+const MUSIC_SRC = `${import.meta.env.BASE_URL}music.m4a`;
 const LANG_KEY = "lang";
 const THEME_KEY = "theme";
 
