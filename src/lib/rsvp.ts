@@ -1,15 +1,17 @@
-
 export interface RsvpValues {
   name: string;
   attending: "yes" | "no";
   wish: string;
 }
-/**
- * Placeholder submit handler. Replace the body with a real request
- * (your API, Formspree, EmailJS, Google Sheets, …) — the form already
- * awaits it and shows the success state when it resolves.
- */
+
+const RSVP_URL = "https://apibase.inviteyours.com/api/ferewandsamrawit/rsvp";
+
+/** Saves the guest's reply. If the server refuses it, the form shows its error message. */
 export async function submitRsvp(values: RsvpValues): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  console.info("RSVP submitted", values);
+  const response = await fetch(RSVP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(values),
+  });
+  if (!response.ok) throw new Error(`RSVP was not saved (${response.status})`);
 }

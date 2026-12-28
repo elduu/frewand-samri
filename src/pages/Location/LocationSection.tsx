@@ -21,7 +21,7 @@ const places = [
     icon: House,
     en: "Bride's House",
     am: "የሙሽሪት ቤት",
-    link: "https://maps.google.com/maps?q=8.942951,38.740689&ll=8.942951,38.740689&z=16",
+    link: "https://www.google.com/maps/search/?api=1&query=9.007483,38.670611",
   },
   {
     icon: Church,

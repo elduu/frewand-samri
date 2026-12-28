@@ -3,8 +3,10 @@ export interface Wish {
   message: string;
 }
 
-/** Blessings from Scripture (KJV). Replace with real messages from guests as they arrive. */
-export const wishes: Wish[] = [
+const WISHES_URL = "https://apibase.inviteyours.com/api/ferewandsamrawit/rsvp";
+
+/** Shown until guests have sent wishes, or if the API cannot be reached. Scripture is from the KJV. */
+export const blessings: Wish[] = [
   { from: "Numbers 6:24", message: "The LORD bless thee, and keep thee." },
   {
     from: "Song of Solomon 8:7",
@@ -21,3 +23,14 @@ export const wishes: Wish[] = [
   { from: "Song of Solomon 6:3", message: "I am my beloved's, and my beloved is mine." },
   { from: "1 Corinthians 16:14", message: "Let all your things be done with charity." },
 ];
+
+/** Reads the guests' wishes. Accepts a plain list or { data: [...] }, and skips empty wishes. */
+export async function fetchWishes(): Promise<Wish[]> {
+  const response = await fetch(WISHES_URL);
+  if (!response.ok) throw new Error(`Wishes could not be loaded (${response.status})`);
+  const body = await response.json();
+  const rows: { name?: string; wish?: string }[] = Array.isArray(body) ? body : (body?.data ?? []);
+  return rows
+    .map((row) => ({ from: row.name?.trim() || "Guest", message: row.wish?.trim() ?? "" }))
+    .filter((wish) => wish.message);
+}

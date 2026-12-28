@@ -8,11 +8,14 @@ import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { usePrefs } from "@/hooks/usePrefs";
 
-/** Your bot's username, without the @. */
+/** The link to your Telegram bot. */
 const TELEGRAM_BOT = "https://t.me/ferewandsamrawitwedding_bot";
 
-/** Address that returns the guests' photos as a JSON list of image links. */
-const PHOTOS_URL = "/api/guest-photos";
+/** Address that returns the guests' photos. It is only called when a guest taps "View photos". */
+const PHOTOS_URL = "https://apibase.inviteyours.com/api/ferewandsamrawit/photos";
+
+/** Makes the two buttons short enough to sit side by side on a phone. */
+const SMALL = "px-4! py-2! tracking-[0.12em]!";
 
 const text = {
   en: {
@@ -20,8 +23,8 @@ const text = {
     title: "Share your memories",
     description:
       "Tap the button and send your photos to our Telegram bot. Every photo becomes part of our story.",
-    send: "Send photos on Telegram",
-    view: "View guest photos",
+    send: "Send photos",
+    view: "View photos",
     loading: "Loading photos…",
     empty: "No photos yet. Be the first to share one!",
     error: "The photos could not be loaded. Please try again later.",
@@ -33,8 +36,8 @@ const text = {
     kicker: "የእንግዶች ፎቶዎች",
     title: "ትውስታዎችዎን ያካፍሉን",
     description: "ቁልፉን ተጭነው ፎቶዎችዎን ወደ ቴሌግራም ቦት ይላኩ። እያንዳንዱ ፎቶ የታሪካችን አካል ይሆናል።",
-    send: "ፎቶ በቴሌግራም ይላኩ",
-    view: "የእንግዶችን ፎቶዎች ይመልከቱ",
+    send: "ፎቶ ይላኩ",
+    view: "ፎቶዎች ይመልከቱ",
     loading: "ፎቶዎች በመጫን ላይ…",
     empty: "እስካሁን ምንም ፎቶ የለም። የመጀመሪያው ይሁኑ!",
     error: "ፎቶዎቹን መጫን አልተቻለም። እባክዎ ቆየት ብለው ይሞክሩ።",
@@ -43,6 +46,15 @@ const text = {
     close: "ዝጋ",
   },
 };
+
+/** Accepts ["link", …] or [{ "url": "link" }, …], and short links such as "/uploads/1.jpg". */
+function readPhotos(body: unknown): string[] {
+  if (!Array.isArray(body)) throw new Error("The photos address did not return a list");
+  return (body as (string | { url?: string })[])
+    .map((photo) => (typeof photo === "string" ? photo : photo.url))
+    .filter((link): link is string => Boolean(link))
+    .map((link) => new URL(link, PHOTOS_URL).href);
+}
 
 type Status = "loading" | "ready" | "error";
 
@@ -62,7 +74,7 @@ export function GuestGallerySection() {
     try {
       const response = await fetch(PHOTOS_URL);
       if (!response.ok) throw new Error(`Photos request failed: ${response.status}`);
-      setPhotos((await response.json()) as string[]);
+      setPhotos(readPhotos(await response.json()));
       setStatus("ready");
     } catch (error) {
       console.error(error);
@@ -83,17 +95,21 @@ export function GuestGallerySection() {
     <PageSection id="guest-gallery">
       <Section tone="paper">
         <SectionHeading kicker={c.kicker} title={c.title} description={c.description} />
-        <Reveal className="mt-10 flex flex-col sm:flex-row justify-center gap-3">
+        <Reveal className="mt-8 flex flex-wrap justify-center gap-3">
           <a
-            href={`https://t.me/${TELEGRAM_BOT}`}
+            href={TELEGRAM_BOT}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonStyles("solid")}
+            className={buttonStyles("solid", "sm", SMALL)}
           >
-            <Send size={16} aria-hidden="true" /> {c.send}
+            <Send size={14} aria-hidden="true" /> {c.send}
           </a>
-          <button onClick={openPhotos} aria-haspopup="dialog" className={buttonStyles("outline")}>
-            <Images size={16} aria-hidden="true" /> {c.view}
+          <button
+            onClick={openPhotos}
+            aria-haspopup="dialog"
+            className={buttonStyles("outline", "sm", SMALL)}
+          >
+            <Images size={14} aria-hidden="true" /> {c.view}
           </button>
         </Reveal>
       </Section>
