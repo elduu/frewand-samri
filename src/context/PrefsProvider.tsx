@@ -37,6 +37,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState<boolean>(readDark);
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  /** True while the guest wants music, even if the phone has paused it. */
+  const wantsMusic = useRef(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -54,37 +56,42 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     if (!audioRef.current) {
       const audio = new Audio(wedding.musicUrl);
       audio.loop = true;
+      audio.preload = "auto";
       audio.volume = 0.4;
+      // Follow the real state, because phones can pause the music by themselves.
+      audio.addEventListener("play", () => setPlaying(true));
+      audio.addEventListener("pause", () => setPlaying(false));
       audioRef.current = audio;
     }
     return audioRef.current;
   }, []);
 
-  const prepareMusic = useCallback(() => {
-  const audio = getAudio();
-  audio.muted = true;
-  audio.play().catch(() => {});
-}, [getAudio]);
+  const playMusic = useCallback(() => {
+    wantsMusic.current = true;
+    getAudio()
+      .play()
+      .catch((error) => console.error("Music could not start:", error));
+  }, [getAudio]);
 
-const playMusic = useCallback(() => {
-  const audio = getAudio();
-  if (audio.muted) {
-    audio.currentTime = 0;
-    audio.muted = false;
-  }
-  audio
-    .play()
-    .then(() => setPlaying(true))
-    .catch(() => setPlaying(false));
-}, [getAudio]);
+  // Runs inside the guest's tap. iPhones refuse sound that starts any other way.
+  const prepareMusic = playMusic;
+
+  // If the phone refused or paused the music, the guest's next tap brings it back.
+  useEffect(() => {
+    const resume = () => {
+      if (wantsMusic.current && audioRef.current?.paused) playMusic();
+    };
+    document.addEventListener("click", resume);
+    return () => document.removeEventListener("click", resume);
+  }, [playMusic]);
 
   const toggleMusic = useCallback(() => {
     const audio = getAudio();
     if (audio.paused) {
       playMusic();
     } else {
+      wantsMusic.current = false;
       audio.pause();
-      setPlaying(false);
     }
   }, [getAudio, playMusic]);
 
