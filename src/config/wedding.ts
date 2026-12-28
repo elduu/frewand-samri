@@ -1,5 +1,5 @@
 /** All couple / event details live here. Edit this file to personalise the site. */
-import music from "@/assets/audio/music.mp3";
+// import music from "@/music.mp3";
 export const wedding = {
   bride: "Samrawit",
   groom: "Ferew",
@@ -17,5 +17,5 @@ export const wedding = {
   instagramUrl: "",
  
   hashtag: "#FerewAndSamrawit",
-  musicUrl: music,
+  // musicUrl: music,
 };
