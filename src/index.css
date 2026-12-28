@@ -1,0 +1,382 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Ferew & Samrawit — luxury wedding design system.
+ * Palette derived from the uploaded reference: warm cream paper,
+ * deep olive/sage, brushed antique gold, soft shadow taupe.
+ */
+
+@theme inline {
+  --font-display: "Cormorant Garamond", "Noto Serif Ethiopic", "Times New Roman", serif;
+  --font-script: "Pinyon Script", "Cormorant Garamond", cursive;
+  --font-body: "Jost", "Noto Sans Ethiopic", system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-sage: var(--sage);
+  --color-sage-deep: var(--sage-deep);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-ink: var(--ink);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Brand palette */
+  --cream: oklch(1 0 0);
+  --paper: oklch(0.985 0.005 85);
+  --sage: oklch(0.55 0.045 135);
+  --sage-deep: oklch(0.32 0.04 138);
+  --gold: oklch(0.72 0.12 78);
+  --gold-soft: oklch(0.83 0.08 82);
+  --ink: oklch(0.22 0.015 60);
+
+  /* Semantic mapping */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.22 0.015 60);
+  --card: oklch(0.985 0.012 85);
+  --card-foreground: oklch(0.22 0.015 60);
+  --popover: oklch(0.985 0.012 85);
+  --popover-foreground: oklch(0.22 0.015 60);
+  --primary: oklch(0.32 0.04 138);
+  --primary-foreground: oklch(0.965 0.018 85);
+  --secondary: oklch(0.92 0.025 82);
+  --secondary-foreground: oklch(0.22 0.015 60);
+  --muted: oklch(0.92 0.018 82);
+  --muted-foreground: oklch(0.45 0.02 70);
+  --accent: oklch(0.72 0.12 78);
+  --accent-foreground: oklch(0.22 0.015 60);
+  --destructive: oklch(0.58 0.18 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.88 0.02 82);
+  --input: oklch(0.9 0.02 82);
+  --ring: oklch(0.72 0.12 78);
+}
+
+.dark {
+  --cream: oklch(0.17 0.015 140);
+  --paper: oklch(0.2 0.018 140);
+  --sage: oklch(0.72 0.05 135);
+  --sage-deep: oklch(0.94 0.02 85);
+  --gold: oklch(0.78 0.12 80);
+  --background: oklch(0.17 0.015 140);
+  --foreground: oklch(0.94 0.02 85);
+  --card: oklch(0.21 0.018 140);
+  --card-foreground: oklch(0.94 0.02 85);
+  --popover: oklch(0.21 0.018 140);
+  --popover-foreground: oklch(0.94 0.02 85);
+  --primary: oklch(0.94 0.02 85);
+  --primary-foreground: oklch(0.17 0.015 140);
+  --muted: oklch(0.26 0.02 140);
+  --muted-foreground: oklch(0.75 0.02 85);
+  --border: oklch(0.35 0.03 100);
+  --input: oklch(0.3 0.02 100);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    font-feature-settings: "ss01", "liga";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* ───────────── Custom utilities ───────────── */
+
+@utility font-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+}
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility text-gold {
+  color: var(--color-gold);
+}
+@utility text-sage {
+  color: var(--color-sage);
+}
+@utility text-sage-deep {
+  color: var(--color-sage-deep);
+}
+@utility bg-cream {
+  background-color: var(--color-cream);
+}
+@utility bg-paper {
+  background-color: var(--color-paper);
+}
+@utility bg-sage-deep {
+  background-color: var(--color-sage-deep);
+}
+@utility bg-gold {
+  background-color: var(--color-gold);
+}
+
+@utility divider-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: var(--color-gold);
+}
+
+@utility paper-grain {
+  background-image:
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in oklab, var(--color-gold) 8%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at bottom right,
+      color-mix(in oklab, var(--color-sage) 6%, transparent),
+      transparent 55%
+    );
+}
+
+@utility shadow-soft {
+  box-shadow:
+    0 1px 2px rgba(60, 40, 20, 0.04),
+    0 20px 50px -20px rgba(60, 40, 20, 0.18);
+}
+
+/* Marquee */
+@keyframes marquee-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@utility animate-marquee {
+  animation: marquee-x 40s linear infinite;
+}
+@utility animate-marquee-slow {
+  animation: marquee-x 70s linear infinite;
+}
+
+/* Reveal-on-scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Floating petals */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(6deg);
+  }
+}
+@utility animate-float {
+  animation: float-y 7s ease-in-out infinite;
+}
+
+/* Calendar entrance */
+@keyframes calendar-in {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) rotate(-1.5deg) scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) rotate(0.6deg) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+@utility animate-calendar-in {
+  animation: calendar-in 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Pulsing ring around the wedding day */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  80% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+@utility animate-pulse-ring {
+  animation: pulse-ring 2.2s ease-out infinite;
+}
+
+@utility satin {
+  background: linear-gradient(
+    180deg,
+    oklch(0.93 0.008 80),
+    oklch(0.74 0.015 80) 45%,
+    oklch(0.9 0.01 80) 70%,
+    oklch(0.8 0.012 80)
+  );
+}
+@utility invite-card {
+  background:
+    radial-gradient(120% 80% at 50% 0%, oklch(0.99 0.012 85), transparent 60%),
+    radial-gradient(90% 60% at 50% 100%, oklch(0.93 0.025 80), transparent 70%),
+    linear-gradient(160deg, oklch(0.97 0.018 85), oklch(0.93 0.025 78));
+}
+
+/* Pop-up */
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes modal-rise {
+  from {
+    transform: translateY(2.5rem);
+    opacity: 0;
+  }
+}
+@utility animate-modal-fade {
+  animation: modal-fade 0.25s ease-out;
+}
+@utility animate-modal-rise {
+  animation: modal-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-fade,
+  .animate-modal-rise {
+    animation: none;
+  }
+}
+
+/* "Tap the ribbon" hint */
+.tap-hint {
+  animation: tap-hint-in 0.7s ease-out 0.9s backwards;
+}
+.tap-hint-finger {
+  transform-origin: 40% 20%;
+  animation: tap-hint-press 1.9s ease-in-out infinite;
+}
+.tap-hint-ring {
+  animation: tap-hint-ring 1.9s ease-out infinite;
+}
+@keyframes tap-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes tap-hint-press {
+  0%,
+  60%,
+  100% {
+    transform: translateY(3px);
+  }
+  30% {
+    transform: translateY(-1px) scale(0.88);
+  }
+}
+@keyframes tap-hint-ring {
+  0%,
+  28% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  36% {
+    opacity: 0.9;
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tap-hint,
+  .tap-hint-finger,
+  .tap-hint-ring {
+    animation: none;
+  }
+  .tap-hint-ring {
+    opacity: 0;
+  }
+}
+
+/* Invitation text over the opening clip */
+.film-text {
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.45),
+    0 2px 14px rgb(0 0 0 / 0.4);
+}
