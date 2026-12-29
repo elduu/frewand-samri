@@ -1,4 +1,4 @@
-# Ferew & Samrawit — Wedding
+# Frew & Samrawit — Wedding
 
 One-page wedding invitation built with React 19, TypeScript, Vite and Tailwind CSS v4.
 `npm run build` produces static files in `dist/` that any web host can serve.

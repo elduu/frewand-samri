@@ -13,12 +13,12 @@ export const people: Person[] = [
     name: "name.groomFull",
     role: "The Groom",
     image: images.groom,
-    bio: "With a grateful heart, Ferew is counting the days until he and Samrawit begin their life together.",
+    bio: "With a grateful heart, Frew is counting the days until he and Samrawit begin their life together.",
   },
   {
     name: "name.brideFull",
     role: "The Bride",
     image: images.bride,
-    bio: "With joy and faith, Samrawit looks forward to walking into this new chapter with Ferew beside her.",
+    bio: "With joy and faith, Samrawit looks forward to walking into this new chapter with Frew beside her.",
   },
 ];

@@ -2,7 +2,7 @@
 // import music from "@/music.mp3";
 export const wedding = {
   bride: "Samrawit",
-  groom: "Ferew",
+  groom: "Frew",
 
   /** Saturday, ጥር 1 ቀን 2019 ዓ.ም — 8:00 daytime in Ethiopian time. */
   date: new Date("2027-01-09T14:00:00+03:00"),
@@ -16,6 +16,6 @@ export const wedding = {
   contactEmail: "",
   instagramUrl: "",
  
-  hashtag: "#FerewAndSamrawit",
+  hashtag: "#FrewAndSamrawit",
   // musicUrl: music,
 };

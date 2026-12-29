@@ -1,9 +1,9 @@
 export type Lang = "en" | "am";
 
 const en = {
-  "name.groom": "Ferew",
+  "name.groom": "Frew",
   "name.bride": "Samrawit",
-  "name.groomFull": "Ferew Desalegn",
+  "name.groomFull": "Frew Desalegn",
   "name.brideFull": "Samrawit Hailu",
   "name.and": "&",
   "date.full": "Saturday, January 9, 2027",
@@ -75,7 +75,7 @@ const en = {
   "p1.title": "Guests arrive",
   "p1.text": "Please be seated before the ceremony begins.",
   "p2.title": "Covenant ceremony",
-  "p2.text": "Ferew and Samrawit make their vows at Everlasting Christ Revelation Church.",
+  "p2.text": "Frew and Samrawit make their vows at Everlasting Christ Revelation Church.",
   "prayer.kicker": "With faith",
   "prayer.title": "A prayer for our marriage",
   "prayer.text":

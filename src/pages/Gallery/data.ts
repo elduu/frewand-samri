@@ -22,13 +22,13 @@ function cloudinaryFilm(title: string, subtitle: string, link: string): Film {
 // Paste your two Cloudinary links here.
 export const films: Film[] = [
   cloudinaryFilm(
-    "Ferew & Samrawit",
+    "Frew & Samrawit",
     "Pre-wedding film",
-    "https://res.cloudinary.com/dkfawrhqz/video/upload/v1798477263/Img_4235_fas4kp.mp4",
+    "https://res.cloudinary.com/dkfawrhqz/video/upload/v1798564432/IMG_4238_oadowo.mp4",
   ),
   cloudinaryFilm(
     "Our Story",
     "Behind the scenes",
-    "https://res.cloudinary.com/dkfawrhqz/video/upload/v1798477251/Img_4239_cs7ajq.mp4",
+    "https://res.cloudinary.com/dkfawrhqz/video/upload/v1798564478/IMG_4239_zex7a6.mp4",
   ),
 ];

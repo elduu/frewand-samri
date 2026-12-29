@@ -25,10 +25,11 @@ export default function HomePage() {
       <PageSection id="home">
         <Hero />
       </PageSection>
+           <Countdown />
       <InvitationSection />
       <PageSection id="calendar">
         <Celebration />
-        <Countdown />
+   
       </PageSection>
       {/* <StorySection /> */}
       <AboutSection />
