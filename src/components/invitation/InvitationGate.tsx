@@ -48,12 +48,12 @@ useEffect(() => {
   if (stage === 6) return null;
 
   const open = () => {
-    if (stage !== 0) return;
+  if (stage !== 0) return;
   prepareMusic();
-    // Phones only allow playback that begins with a tap, so load the clip during this one.
-    videoRef.current?.load();
-    setStage(1);
-  };
+  // Phones only allow playback that begins with a tap, so start the clip now, behind the envelope.
+  videoRef.current?.play().catch(() => {});
+  setStage(1);
+};
   const enter = () => setStage(5);
 
   const revealed = stage >= 3;

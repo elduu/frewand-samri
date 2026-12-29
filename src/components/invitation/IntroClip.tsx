@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
+import introPoster from "@/assets/video/intro-poster.jpg";
 
 interface IntroClipProps {
   src: string;
@@ -10,7 +11,7 @@ interface IntroClipProps {
 }
 
 /** Longest wait (ms) for the clip to start before moving on without it. */
-const START_TIMEOUT = 6000;
+const START_TIMEOUT = 15000;
 
 /** Film behind the invitation text. Guests are never stuck: errors and slow networks skip it. */
 export function IntroClip({ src, videoRef, playing, finished, onDone }: IntroClipProps) {
@@ -25,9 +26,13 @@ export function IntroClip({ src, videoRef, playing, finished, onDone }: IntroCli
     if (!playing || !video) return;
     const done = () => onDoneRef.current();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || video.error) {
+      video.pause();
       done();
       return;
     }
+    // It has been playing behind the envelope since the tap. Go back to the beginning, but only
+    // when plenty is loaded: on a slow connection rewinding would make the guest wait again.
+    if (video.readyState === HTMLMediaElement.HAVE_ENOUGH_DATA) video.currentTime = 0;
     const timer = setTimeout(() => {
       if (video.currentTime === 0) done();
     }, START_TIMEOUT);
@@ -50,6 +55,7 @@ export function IntroClip({ src, videoRef, playing, finished, onDone }: IntroCli
       <video
         ref={videoRef}
         src={src}
+        poster={introPoster}
         muted
         playsInline
         preload="auto"
