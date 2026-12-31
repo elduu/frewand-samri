@@ -1,64 +1,72 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Music } from "lucide-react";
 import { introClip } from "@/assets/video";
 import { wedding } from "@/config/wedding";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 import { usePrefs } from "@/hooks/usePrefs";
-import { EnvelopeDoors } from "./Envelope";
 import { Floral } from "./Floral";
 import { IntroClip } from "./IntroClip";
-import { Ribbon } from "./Ribbon";
-import { TapHint } from "./TapHint";
 
 /**
- * 0 sealed · 1 ribbon unties · 2 doors open · 3 "You're cordially invited" over the clip
- * 4 the same words on the card, once the clip ends · 5 fading out · 6 gone
+ * film: the invitation text over the clip · card: the same text on paper, only if the clip cannot play
+ * leaving: fading out · gone: the website is open
  */
-type Stage = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+type Stage = "film" | "card" | "leaving" | "gone";
 
-/** Time (ms) spent in a stage before advancing automatically. The ribbon ends stage 1, the clip stage 3. */
-const AUTO_ADVANCE: Partial<Record<Stage, number>> = { 2: 1300, 5: 1000 };
+const FADE_OUT = 1000;
+const MUSIC_HINT = { en: "Tap for music", am: "ለሙዚቃ ይንኩ" };
 
-/** Full-screen animated invitation shown when the site first opens. */
+/** The opening: the clip starts by itself, and the website opens when it ends. */
 export function InvitationGate() {
-  const { t, prepareMusic, playMusic } = usePrefs();
-  const [stage, setStage] = useState<Stage>(0);
-
-  const cardRef = useRef<HTMLDivElement>(null);
-  const onUntied = useCallback(() => setStage((s) => (s === 1 ? 2 : s)), []);
-
+  const { t, lang, playing: musicPlaying, playMusic } = usePrefs();
+  const [stage, setStage] = useState<Stage>(introClip ? "film" : "card");
+  const [revealed, setRevealed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [clipOver, setClipOver] = useState(false);
-  const onClipDone = useCallback(() => {
-    setClipOver(true);
-    setStage((s) => (s === 2 || s === 3 ? 4 : s));
+
+  const showCard = useCallback(() => setStage((s) => (s === "film" ? "card" : s)), []);
+  const leave = useCallback(() => setStage((s) => (s === "gone" ? s : "leaving")), []);
+
+  useLockBodyScroll(stage !== "gone");
+
+  // The words appear a moment after the clip.
+  useEffect(() => {
+    const timer = setTimeout(() => setRevealed(true), 700);
+    return () => clearTimeout(timer);
   }, []);
 
-  useLockBodyScroll(stage < 6);
-useEffect(() => {
-  if (stage === 2) playMusic();
-}, [stage, playMusic]);
   useEffect(() => {
-    const delay = AUTO_ADVANCE[stage];
-    if (delay === undefined) return;
-    const next = (stage === 2 && !introClip ? 4 : stage + 1) as Stage;
-    const timer = setTimeout(() => setStage(next), delay);
+    if (stage !== "leaving") return;
+    const timer = setTimeout(() => setStage("gone"), FADE_OUT);
     return () => clearTimeout(timer);
   }, [stage]);
 
-  if (stage === 6) return null;
+  // Phones refuse sound until the guest touches the page, so the music starts with the first tap,
+  // here or later on the website. After that, only the music button controls it.
+  const musicStarted = useRef(false);
+  useEffect(() => {
+    if (musicPlaying) musicStarted.current = true;
+    if (musicStarted.current) return;
+    const start = (event: Event) => {
+      // A touch on a button is followed by a click, which is handled then.
+      const onControl = (event.target as Element).closest("button, a, input, textarea, label");
+      if (event.type === "touchend" && onControl) return;
+      playMusic();
+      // In Low Power Mode an iPhone also holds the clip back until a tap.
+      const video = videoRef.current;
+      if (video?.paused && !video.ended) video.play().catch(() => {});
+    };
+    document.addEventListener("click", start);
+    document.addEventListener("touchend", start);
+    return () => {
+      document.removeEventListener("click", start);
+      document.removeEventListener("touchend", start);
+    };
+  }, [musicPlaying, playMusic]);
 
-  const open = () => {
-  if (stage !== 0) return;
-  prepareMusic();
-  // Phones only allow playback that begins with a tap, so start the clip now, behind the envelope.
-  videoRef.current?.play().catch(() => {});
-  setStage(1);
-};
-  const enter = () => setStage(5);
+  if (stage === "gone") return null;
 
-  const revealed = stage >= 3;
-  // The same words sit over the clip in ivory, then turn to ink as it fades into the card.
-  const onFilm = introClip !== null && !clipOver;
+  // The words sit over the clip in ivory, or on the card in ink.
+  const onFilm = introClip !== null && stage !== "card";
   const ink = onFilm ? "text-[#fffaf1] film-text" : "text-sage-deep";
   const accent = onFilm ? "text-[#ffe0a3] film-text" : "text-gold";
 
@@ -68,26 +76,25 @@ useEffect(() => {
       aria-label={t("inv.kicker")}
       style={{ "--card-w": "min(94vw, 50dvh)" } as CSSProperties}
       className={`fixed inset-0 z-[100] flex items-center justify-center bg-paper paper-grain overflow-hidden transition-opacity duration-1000 ${
-        stage === 5 ? "opacity-0" : "opacity-100"
+        stage === "leaving" ? "opacity-0" : "opacity-100"
       }`}
     >
-      <div ref={cardRef} className="relative w-[var(--card-w)] aspect-[9/16] [perspective:1500px]">
-        {/* Inner card revealed behind the gates */}
+      <div className="relative w-[var(--card-w)] aspect-[9/16]">
         <div className="absolute inset-0 [@media(max-height:500px)]:[zoom:0.52] invite-card border border-gold/50 shadow-soft flex flex-col items-center justify-center text-center px-6 overflow-hidden">
           {introClip && (
             <IntroClip
               src={introClip}
               videoRef={videoRef}
-              playing={stage === 2 || stage === 3}
+              playing={stage === "film"}
               finished={!onFilm}
-              onDone={onClipDone}
+              onEnded={leave}
+              onDone={showCard}
             />
           )}
           <div className="absolute inset-3 border border-gold/40 pointer-events-none" />
           <div className="absolute inset-[18px] border border-gold/20 pointer-events-none" />
           <Floral className="absolute -top-2 -right-2 w-32 h-32 text-gold/55" />
           <Floral className="absolute -bottom-2 -left-2 w-32 h-32 text-gold/55 rotate-180" />
-
           <p
             className={`relative font-script text-6xl sm:text-7xl ${ink} transition-all duration-1000 ${revealed ? "opacity-100 translate-y-0 blur-0" : "opacity-0 translate-y-4 blur-sm"}`}
           >
@@ -116,7 +123,7 @@ useEffect(() => {
               {wedding.dateLabel}
             </p>
             <button
-              onClick={enter}
+              onClick={leave}
               disabled={!revealed}
               className={`mt-6 min-h-11 [@media(max-height:500px)]:min-h-20 px-7 py-3 border text-[11px] tracking-[0.3em] uppercase transition-colors duration-500 ${
                 onFilm
@@ -124,23 +131,19 @@ useEffect(() => {
                   : "border-sage-deep/50 text-sage-deep hover:bg-sage-deep hover:text-cream"
               }`}
             >
-              {t("inv.enter")}
+              {t("inv.open")}
             </button>
           </div>
+
+          {/* Quiet note at the bottom edge; a tap anywhere starts the music */}
+          <p
+            aria-hidden="true"
+            className={`absolute inset-x-0 bottom-6 flex items-center justify-center gap-1.5 text-xs pointer-events-none transition-opacity duration-700 ${onFilm ? ink : "text-sage-deep"} ${revealed && !musicPlaying ? "opacity-75" : "opacity-0"}`}
+          >
+            <Music size={11} /> {MUSIC_HINT[lang]}
+          </p>
         </div>
-
-        <EnvelopeDoors open={stage >= 2} />
       </div>
-
-      <Ribbon
-        cardRef={cardRef}
-        untied={stage >= 1}
-        label={t("inv.open")}
-        onOpen={open}
-        onUntied={onUntied}
-      />
-
-      <TapHint text={t("inv.tap")} hidden={stage > 0} />
     </div>
   );
 }

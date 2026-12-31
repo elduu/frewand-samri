@@ -4,9 +4,12 @@ import introPoster from "@/assets/video/intro-poster.jpg";
 interface IntroClipProps {
   src: string;
   videoRef: RefObject<HTMLVideoElement | null>;
-  /** True from the moment the doors start to open until the clip is over. */
+  /** True while the clip is on screen. */
   playing: boolean;
   finished: boolean;
+  /** The clip played to its end. */
+  onEnded: () => void;
+  /** The clip could not play, so move on without it. */
   onDone: () => void;
 }
 
@@ -14,7 +17,7 @@ interface IntroClipProps {
 const START_TIMEOUT = 15000;
 
 /** Film behind the invitation text. Guests are never stuck: errors and slow networks skip it. */
-export function IntroClip({ src, videoRef, playing, finished, onDone }: IntroClipProps) {
+export function IntroClip({ src, videoRef, playing, finished, onEnded, onDone }: IntroClipProps) {
   const onDoneRef = useRef(onDone);
 
   useEffect(() => {
@@ -30,14 +33,12 @@ export function IntroClip({ src, videoRef, playing, finished, onDone }: IntroCli
       done();
       return;
     }
-    // It has been playing behind the envelope since the tap. Go back to the beginning, but only
-    // when plenty is loaded: on a slow connection rewinding would make the guest wait again.
-    if (video.readyState === HTMLMediaElement.HAVE_ENOUGH_DATA) video.currentTime = 0;
     const timer = setTimeout(() => {
-      if (video.currentTime === 0) done();
+      if (video.currentTime === 0 && !video.paused) done();
     }, START_TIMEOUT);
     video.play().catch((error: DOMException) => {
-      if (error.name !== "AbortError") done();
+      // NotAllowedError: the phone waits for a tap (Low Power Mode). The gate starts the clip then.
+      if (error.name !== "AbortError" && error.name !== "NotAllowedError") done();
     });
     return () => {
       clearTimeout(timer);
@@ -57,12 +58,13 @@ export function IntroClip({ src, videoRef, playing, finished, onDone }: IntroCli
         src={src}
         poster={introPoster}
         muted
+        autoPlay
         playsInline
         preload="auto"
         disablePictureInPicture
         aria-hidden="true"
         tabIndex={-1}
-        onEnded={onDone}
+        onEnded={onEnded}
         className="h-full w-full object-cover"
       />
       {/* Shade that keeps the words readable over any footage */}
