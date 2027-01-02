@@ -7,11 +7,8 @@ import { usePrefs } from "@/hooks/usePrefs";
 import { Floral } from "./Floral";
 import { IntroClip } from "./IntroClip";
 
-/**
- * film: the invitation text over the clip · card: the same text on paper, only if the clip cannot play
- * leaving: fading out · gone: the website is open
- */
-type Stage = "film" | "card" | "leaving" | "gone";
+/** open: the invitation text over the clip · leaving: fading out · gone: the website is open */
+type Stage = "open" | "leaving" | "gone";
 
 const FADE_OUT = 1000;
 const MUSIC_HINT = { en: "Tap for music", am: "ለሙዚቃ ይንኩ" };
@@ -19,11 +16,10 @@ const MUSIC_HINT = { en: "Tap for music", am: "ለሙዚቃ ይንኩ" };
 /** The opening: the clip starts by itself, and the website opens when it ends. */
 export function InvitationGate() {
   const { t, lang, playing: musicPlaying, playMusic } = usePrefs();
-  const [stage, setStage] = useState<Stage>(introClip ? "film" : "card");
+  const [stage, setStage] = useState<Stage>("open");
   const [revealed, setRevealed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const showCard = useCallback(() => setStage((s) => (s === "film" ? "card" : s)), []);
   const leave = useCallback(() => setStage((s) => (s === "gone" ? s : "leaving")), []);
 
   useLockBodyScroll(stage !== "gone");
@@ -51,9 +47,6 @@ export function InvitationGate() {
       const onControl = (event.target as Element).closest("button, a, input, textarea, label");
       if (event.type === "touchend" && onControl) return;
       playMusic();
-      // In Low Power Mode an iPhone also holds the clip back until a tap.
-      const video = videoRef.current;
-      if (video?.paused && !video.ended) video.play().catch(() => {});
     };
     document.addEventListener("click", start);
     document.addEventListener("touchend", start);
@@ -65,8 +58,8 @@ export function InvitationGate() {
 
   if (stage === "gone") return null;
 
-  // The words sit over the clip in ivory, or on the card in ink.
-  const onFilm = introClip !== null && stage !== "card";
+  // The words are ivory over the clip, or ink on plain paper when no clip is set.
+  const onFilm = introClip !== null;
   const ink = onFilm ? "text-[#fffaf1] film-text" : "text-sage-deep";
   const accent = onFilm ? "text-[#ffe0a3] film-text" : "text-gold";
 
@@ -81,16 +74,7 @@ export function InvitationGate() {
     >
       <div className="relative w-[var(--card-w)] aspect-[9/16]">
         <div className="absolute inset-0 [@media(max-height:500px)]:[zoom:0.52] invite-card border border-gold/50 shadow-soft flex flex-col items-center justify-center text-center px-6 overflow-hidden">
-          {introClip && (
-            <IntroClip
-              src={introClip}
-              videoRef={videoRef}
-              playing={stage === "film"}
-              finished={!onFilm}
-              onEnded={leave}
-              onDone={showCard}
-            />
-          )}
+          {introClip && <IntroClip src={introClip} videoRef={videoRef} onEnded={leave} />}
           <div className="absolute inset-3 border border-gold/40 pointer-events-none" />
           <div className="absolute inset-[18px] border border-gold/20 pointer-events-none" />
           <Floral className="absolute -top-2 -right-2 w-32 h-32 text-gold/55" />
